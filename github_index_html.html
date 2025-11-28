@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>生日卡片學習遊戲</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+    font-family: 'Microsoft JhengHei', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    color: #ffffff;
+    margin-bottom: 10px;
+  }
+
+  .instruction {
+    color: #ffffff;
+    margin-bottom: 30px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+  }
+
+  .card {
+    width: 120px;
+    aspect-ratio: 3 / 4;
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+  }
+
+  .card.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+  }
+
+  .card-front {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    font-size: 48px;
+    color: #d63447;
+  }
+
+  .card-back {
+    background: #ffffff;
+    transform: rotateY(180deg);
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .question {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .option-btn {
+    width: 95%;
+    margin: 5px auto;
+    padding: 10px;
+    background: #ff6b9d;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+  }
+
+  .correct { background: #4caf50 !important; }
+  .wrong { background: #f44336 !important; }
+</style>
+</head>
+<body>
+  <h1>🎂 生日卡片學習遊戲 🎂</h1>
+  <p class="instruction">點擊卡片，選擇正確的字完成詞語！</p>
+  <div class="cards-grid" id="cards-grid"></div>
+
+<script>
+const cardsData = [
+  { number: 1, prompt: "？活", correct: "生" },
+  { number: 2, prompt: "？曆", correct: "日" },
+  { number: 3, prompt: "？天", correct: "今" },
+  { number: 4, prompt: "？憶", correct: "記" },
+  { number: 5, prompt: "？間", correct: "時" },
+  { number: 6, prompt: "？識", correct: "知" },
+  { number: 7, prompt: "？路", correct: "道" },
+  { number: 8, prompt: "好？", correct: "嗎" },
+  { number: 9, prompt: "？一名", correct: "第" },
+  { number: 10, prompt: "名？", correct: "次" }
+];
+
+const wrongPool = ["生", "日", "今", "記", "時", "知", "道", "嗎", "第", "次"];
+
+function shuffle(a) { return a.sort(() => Math.random() - 0.5); }
+
+function createCards() {
+  const grid = document.getElementById('cards-grid');
+  shuffle(cardsData).forEach(card => {
+    const wrongChoice = shuffle(wrongPool.filter(c => c !== card.correct))[0];
+
+    const options = shuffle([
+      { char: card.correct, correct: true },
+      { char: wrongChoice, correct: false }
+    ]);
+
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      <div class="card-face card-front">${card.number}</div>
+      <div class="card-face card-back">
+        <div class="question">${card.prompt}</div>
+        ${options.map(o => `<button class='option-btn' data-correct='${o.correct}'>${o.char}</button>`).join('')}
+      </div>
+    `;
+
+    el.addEventListener('click', e => {
+      if (!el.classList.contains('flipped') && !e.target.matches('button')) {
+        el.classList.add('flipped');
+      }
+    });
+
+    el.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const correct = btn.dataset.correct === 'true';
+        btn.classList.add(correct ? 'correct' : 'wrong');
+      });
+    });
+
+    grid.appendChild(el);
+  });
+}
+
+createCards();
+</script>
+</body>
+</html>
